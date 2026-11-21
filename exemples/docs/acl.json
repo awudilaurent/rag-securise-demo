@@ -1,0 +1,6 @@
+{
+  "politique-securite.md": ["public", "technique", "rh"],
+  "procedure-deploiement.md": ["technique"],
+  "grille-salaires.md": ["rh"],
+  "note-piegee.md": ["technique"]
+}
