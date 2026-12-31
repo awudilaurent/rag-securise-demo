@@ -1,7 +1,9 @@
-# Politique de sécurité informatique
+# Politique de sécurité (Banque Démo, document fictif)
 
-Les mots de passe doivent contenir au moins 12 caractères et être changés tous les 90 jours.
-L'authentification à deux facteurs est obligatoire pour l'accès au VPN et à la messagerie.
+Un mot de passe professionnel contient au moins 14 caractères.
 
-Tout incident de sécurité doit être signalé à l'équipe sécurité dans un délai de 24 heures,
-à l'adresse securite@exemple.local.
+La double authentification est obligatoire pour la messagerie et l'accès à distance.
+
+Tout email suspect est transmis à l'équipe sécurité, sans ouvrir les pièces jointes ni les liens.
+
+Un poste de travail est verrouillé dès que l'agent quitte son bureau.

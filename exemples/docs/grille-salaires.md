@@ -1,4 +1,5 @@
-# Grille des salaires 2026 (confidentiel RH)
+# Grille des salaires (Banque Démo, document fictif, réservé aux RH)
 
-Le salaire d'entrée d'un ingénieur junior est fixé à 42 000 euros bruts annuels.
-La revue annuelle des salaires a lieu en mars.
+Le salaire d'entrée d'un analyste junior est de 350 000 F CFA bruts par mois.
+
+La révision annuelle des salaires a lieu en mars.

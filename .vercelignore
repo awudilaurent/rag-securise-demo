@@ -1,4 +1,4 @@
 tests/
 .github/
-*.pkl
+index.json
 __pycache__/

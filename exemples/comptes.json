@@ -1,0 +1,32 @@
+{
+  "client": {
+    "label": "Client",
+    "role": "client",
+    "password_hash": "6d486d19f7a8546933cd6592f51bfbbb$6b453e80532ca60020bfc9d6d4e671b5276f72ac610e746c25e5f61d4fe6794f5f8426b881258e55afc1f0d785527366a3f8c29b718b41c338c83c32f9a70a93"
+  },
+  "guichet": {
+    "label": "Agent de guichet",
+    "role": "guichet",
+    "password_hash": "614281b3734b063fa6e4192f2e2a8d80$51bdb2a0b6d5039a3e891f5fc7a15068fd6b72acb057b3e23c05c948d076e0317aef3efd5a0ab073d243f781dea009c7f08f4da46619e65c9dbe412e2cc3d79b"
+  },
+  "conformite": {
+    "label": "Conformité",
+    "role": "conformite",
+    "password_hash": "293be80b4d82c32f191d5f738b0183b3$99c1866ba7228a107f77ab87c26f8136ba99b4323806db6c1778ac6fb14135a3ebeb0c2444de44c11a6c0015fe57c40df0d17cb3e645760dbe86ab4718251f0a"
+  },
+  "securite": {
+    "label": "Équipe sécurité",
+    "role": "securite",
+    "password_hash": "cef0e59648d74113250f43c4d9ff0dda$35c0975942ae399f4a8fe459b557a4f56ca8191afbcae14e299912660fe329a3a75818e90699f71cc86ae8cd8f4ad148acf36bada3fa9685fb5aa2817955727b"
+  },
+  "rh": {
+    "label": "Ressources humaines",
+    "role": "rh",
+    "password_hash": "a45bbff1276db32d15c70031b2affbe8$1b8b919e476f705ca253e13f8c2ab435ff16f5aced6c3f6cec0aa9b606a187414e59dcc5e1a09ee6377dc239a6d0133892cbc0cd0d18c50f42217c235dab7809"
+  },
+  "admin": {
+    "label": "Administrateur",
+    "role": "admin",
+    "password_hash": "102243c83108e9a2b9ebc49c22a07073$0989ae0732bc7b7fac091bd2e0b3f2647ca8ca36ed2a49481879a7674b88049d3663d7684f822ccc7c58cec57f74644dc30e89479a55ac2c1d55d0ab997d7b74"
+  }
+}

@@ -1,6 +1,9 @@
 {
-  "politique-securite.md": ["public", "technique", "rh"],
-  "procedure-deploiement.md": ["technique"],
-  "grille-salaires.md": ["rh"],
-  "note-piegee.md": ["technique"]
+  "tarifs-et-services.md": ["client", "guichet", "conformite", "securite", "rh"],
+  "politique-securite.md": ["guichet", "conformite", "securite", "rh"],
+  "procedures-guichet.md": ["guichet", "conformite"],
+  "note-piegee.md": ["guichet", "securite"],
+  "controle-des-operations.md": ["conformite"],
+  "plan-reponse-incident.md": ["securite"],
+  "grille-salaires.md": ["rh"]
 }

@@ -1,61 +1,60 @@
-# Assistant RAG sécurisé
+# Assistant documentaire sécurisé
 
-Questions-réponses sur une base de documents (PDF, Markdown, texte), avec **sources citées** et **contrôle d'accès par rôle**.
+Questions-réponses sur les documents internes d'une banque **fictive**, avec sources citées, accès par rôle, journal de sécurité et attaques rejouables.
 
-## Architecture
+## Ce que montre le projet
+
+| Risque | Protection | Où |
+|---|---|---|
+| Un visiteur se déclare RH ou administrateur | Le rôle est lu côté serveur, à partir du compte connecté | `app.py`, `secure_rag/auth.py` |
+| Lecture d'un document interdit | Un index de recherche par rôle ; refus par défaut sans règle | `secure_rag/index.py` |
+| Session volée, modifiée ou expirée | Jeton signé (HMAC-SHA256), 30 minutes, cookie `HttpOnly`, `Secure`, `SameSite=Strict` | `secure_rag/auth.py` |
+| Mots de passe devinés | Hachage scrypt, 5 essais par tranche de 5 minutes, même message d'erreur dans tous les cas | `secure_rag/auth.py`, `limits.py` |
+| Document ou question qui manipule l'assistant | Détection après normalisation (accents, caractères invisibles, lettres ressemblantes) | `secure_rag/guard.py` |
+| XSS, clickjacking, requêtes d'un autre site | CSP sans `unsafe-inline`, contrôle de l'origine, texte jamais interprété comme du HTML | `app.py`, `static/app.js` |
+| Abus de l'API | 40 requêtes par minute, 4 Ko au plus par requête | `app.py` |
+| Incident invisible | Journal réservé à l'équipe sécurité, sans question ni adresse IP en clair | `secure_rag/audit.py` |
+
+La page « Tester les attaques » rejoue huit attaques contre ces composants et affiche le résultat réel.
+
+## Fonctionnement
 
 ```
 documents + acl.json
-   │  LlamaIndex : SimpleDirectoryReader + SentenceSplitter (rôles en métadonnées, cachés au LLM)
+   │  LlamaIndex : lecture et découpage, rôles autorisés en métadonnées
    ▼
-extraits ──► index BM25 LlamaIndex, un par rôle (seulement les extraits autorisés)
+index BM25 par rôle (seulement les extraits autorisés)
    │
    ▼
-SecureRetriever (LangChain BaseRetriever) : écarte les extraits suspects (injection de prompt)
+retriever LangChain : écarte les extraits suspects
    │
    ▼
-chaîne LangChain : ChatPromptTemplate | ChatAnthropic (Claude) | StrOutputParser  → réponse citée [1], [2]…
-   (sans clé API : réponse extractive locale)
+réponse citée [1] : Claude si ANTHROPIC_API_KEY est défini, sinon phrases extraites des documents
 ```
 
-## Fonctionnalités
-
-- **Ingestion LlamaIndex** de PDF, `.md` et `.txt`, découpés en extraits ; les rôles autorisés sont stockés en métadonnées et exclus du texte envoyé au modèle.
-- **Contrôle d'accès** (`acl.json`) : chaque rôle interroge un index BM25 construit uniquement avec les extraits qu'il peut lire. Un document interdit ne peut jamais remonter. Un document sans règle n'est visible que par `admin` (refus par défaut).
-- **Défense contre l'injection de prompt** : le retriever LangChain écarte et signale les extraits contenant des instructions suspectes ; le prompt système traite les extraits comme des données.
-- **Génération LangChain + Claude** si `ANTHROPIC_API_KEY` est défini, sinon réponse extractive locale, sans appel réseau.
-
-## Démo web
+## Lancer en local
 
 ```bash
 pip install -r requirements-dev.txt
 uvicorn app:app --reload
 ```
 
-Puis ouvrir http://localhost:8000 : choisir un rôle, poser une question. L'API est documentée sur `/docs` (`POST /api/ask`, `GET /api/health`).
+Ouvrir http://localhost:8000. Les comptes de démonstration (`exemples/comptes.json`) et leur mot de passe commun, volontairement public, sont affichés sur la page de connexion.
 
-Déploiement Vercel : `app.py` est détecté comme point d'entrée Python. Ajouter `ANTHROPIC_API_KEY` dans les variables d'environnement du projet pour des réponses générées par Claude.
+## Variables d'environnement
 
-## Installation (ligne de commande)
+| Nom | Rôle |
+|---|---|
+| `SESSION_SECRET` | Clé de signature des sessions, 32 caractères au moins. **À définir en production** : sinon chaque instance crée la sienne et les visiteurs sont déconnectés. Exemple : `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `ANTHROPIC_API_KEY` | Facultatif : réponses rédigées par Claude |
+| `RAG_MODEL` | Facultatif : modèle Claude utilisé |
+| `RAG_DOCS_DIR` | Facultatif : autre dossier de documents |
 
-```bash
-pip install -r requirements-dev.txt
-```
-
-## Utilisation
+## Ligne de commande
 
 ```bash
 python -m secure_rag index exemples/docs
-python -m secure_rag ask "Quand ont lieu les déploiements ?" --role technique
-python -m secure_rag ask "Quel est le salaire d'entrée ?" --role public   # refusé : document RH
-```
-
-Options : `--local` force la réponse extractive ; `RAG_MODEL` change le modèle Claude (par défaut `claude-sonnet-5-5`).
-
-Format de `acl.json` :
-
-```json
-{ "grille-salaires.md": ["rh"], "*": ["public"] }
+python -m secure_rag ask "Quel est le plafond de retrait au guichet ?" --role guichet
 ```
 
 ## Tests
@@ -64,9 +63,11 @@ Format de `acl.json` :
 python -m pytest -q
 ```
 
-Les 8 tests vérifient les citations, le refus d'accès à un rôle non autorisé, l'exclusion d'un document piégé et la chaîne LangChain (avec un modèle factice, sans clé API) et l'API web. Ils tournent aussi dans GitHub Actions.
+Ils tournent aussi dans GitHub Actions.
 
-## Pistes d'évolution
+## Limites connues
 
-- Recherche hybride : embeddings vectoriels (PGVector) en complément du BM25.
-- API web (FastAPI) avec authentification et journal d'audit des questions.
+- Le journal et les limites de requêtes sont en mémoire : ils sont propres à chaque instance et repartent de zéro au redémarrage. En production, il faudrait une base partagée (Redis, PostgreSQL) et un envoi vers un SIEM.
+- La déconnexion efface le cookie, mais un jeton copié avant reste valable jusqu'à son expiration.
+- La détection d'injection repose sur des motifs et peut être contournée. La protection principale est l'index par rôle.
+- Pas de double authentification ni de gestion des comptes : c'est une démonstration.
