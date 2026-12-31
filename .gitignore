@@ -2,3 +2,6 @@ __pycache__/
 index.json
 .venv/
 .env
+
+.vercel
+.env*
